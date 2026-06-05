@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+
+    <div id="login-wrapper" class="login-wrapper">
+      <div class="login-box">
+        <h2>Sistem Login</h2>
+        <input type="text" id="username" placeholder="Username">
+        <div class="password-container">
+          <input type="password" id="password" placeholder="Password">
+          <i class="fa-solid fa-eye toggle-icon" id="togglePassword" onclick="togglePasswordVisibility()"></i>
+        </div>
+        <button onclick="login()" id="btn-login">Login</button>
+        <p id="login-message" class="error-msg"></p>
+      </div>
+    </div>
+
+    <div id="dashboard-wrapper" class="dashboard-wrapper">
+      
+      <nav class="navbar">
+        <div class="nav-left">
+          <div class="brand">
+            <i class="fa-brands fa-ravelry brand-icon"></i>
+            <span class="brand-name">Digitalization</span>
+            <span class="brand-version">Digitalization Management v1.0</span>
+          </div>
+          <ul class="nav-links">
+            <li id="nav-distribusi" class="active" onclick="switchPage('page-distribusi', this)">Distribusi</li>
+            <li id="nav-dashboard" onclick="switchPage('page-dashboard', this)">Pressure</li>
+            <li id="nav-inventori" onclick="switchPage('page-inventori', this)">Holding</li>
+            <li id="nav-transaksi" onclick="switchPage('page-transaksi', this)">PLC</li>
+            <li id="nav-tambah" onclick="switchPage('page-tambah', this)">Activity</li>
+            <li id="nav-user" onclick="switchPage('page-user', this)">Manajemen User</li>
+          </ul>
+        </div>
+        
+        <div class="nav-right" style="display: flex; align-items: center; gap: 20px;">
+          
+          <div id="alert-notification" style="position: relative; color: #4b5563; font-size: 20px; cursor: pointer;" title="Notifikasi Sistem" onclick="toggleAlertMenu(event)">
+             <i class="fa-solid fa-bell" id="bell-icon"></i>
+             <span id="bell-badge" style="display: none; position: absolute; top: -5px; right: -5px; background: #ef4444; color: white; border-radius: 50%; padding: 2px 5px; font-size: 10px; font-weight: bold;">0</span>
+             
+             <div id="alert-dropdown" style="display: none; position: absolute; right: -10px; top: 35px; width: 280px; background: white; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); padding: 12px; z-index: 9999; text-align: left; cursor: default;" onclick="event.stopPropagation()">
+                <h4 style="margin: 0 0 10px 0; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; font-size: 14px; color: #1e3a8a;"><i class="fa-solid fa-triangle-exclamation" style="color: #ef4444;"></i> Status Perhatian</h4>
+                <div id="alert-list" style="max-height: 250px; overflow-y: auto; font-size: 12px; color: #4b5563;">
+                   Memuat data...
+                </div>
+             </div>
+          </div>
+
+          <div class="profile-trigger" onclick="toggleMenu(event)">
+            <div class="profile-info">
+              <span class="user-name" id="display-username">Username</span>
+              <span class="user-role-text" id="display-role">Role</span>
+            </div>
+            <div class="user-avatar">
+              <i class="fa-solid fa-user"></i>
+            </div>
+            <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+          </div>
+
+          <div class="profile-dropdown" id="dropdown-menu">
+            <ul>
+              <li><i class="fa-solid fa-circle-user"></i> <span id="dropdown-name">Username</span></li>
+              <li><i class="fa-solid fa-file-lines"></i> Laporan</li>
+              <div class="dropdown-divider"></div>
+              <li class="logout-item" onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</li>
+            </ul>
+          </div>
+        </div>
+        
+      </nav>
+
+      <div class="content-container">
+        
+        <!-- START: HALAMAN DISTRIBUSI (MENU UTAMA) -->
+        <div id="page-distribusi" class="page-section">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <div>
+              <h2>Monitoring WTP Temporary PS</h2>
+              <p>Laporan Data Level dan Debit Air</p>
+            </div>
+            <div>
+              <button class="btn btn-primary" onclick="loadDistribusiDashboard()"><i class="fa-solid fa-rotate-right" id="distribusi-refresh-icon"></i> Refresh</button>
+            </div>
+          </div>
+
+          <!-- Wadah Grid untuk 4 Tabel & Grafik -->
+          <div id="distribusi-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px;">
+            <p>Memuat data tabel dan grafik...</p>
+          </div>
+        </div>
+
+        <div id="page-dashboard" class="page-section">
+          
+          <div class="summary-grid" id="status-cards-container">
+            <p style="padding: 20px;">Memuat status kondisi mesin...</p>
+          </div>
+
+          <div class="chart-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+              
+              <div style="display: flex; gap: 8px; align-items: center;">
+                <span id="display-date" style="background: #e0e7ff; color: #4338ca; padding: 6px 15px; border-radius: 20px; font-weight: 600; font-size: 14px;">
+                  <i class="fa-solid fa-calendar-day"></i> Memuat tanggal...
+                </span>
+                
+                <button onclick="refreshDashboard()" style="background: #3b82f6; color: white; border: none; padding: 6px 15px; border-radius: 20px; font-weight: 600; font-size: 14px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 6px;" onmouseover="this.style.backgroundColor='#2563eb'" onmouseout="this.style.backgroundColor='#3b82f6'">
+                  <i class="fa-solid fa-rotate-right" id="refresh-icon"></i> Refresh
+                </button>
+              </div>
+            </div>
+            
+            <h3 style="font-weight: 500; margin-bottom: 15px;">Grafik Tekanan</h3>
+            <div class="chart-container">
+              <canvas id="myChart"></canvas>
+            </div>
+          </div>
+
+        </div>
+
+        <div id="page-inventori" class="page-section" style="display:none;">
+          <div class="page-header">
+            <div>
+              <h2>Daftar Holding</h2>
+              <p>Monitoring status, arus, dan level pompa</p>
+            </div>
+            <div>
+              <button class="btn btn-primary" onclick="fetchHolding()"><i class="fa-solid fa-rotate-right" id="holding-refresh-icon"></i> Refresh</button>
+            </div>
+          </div>
+          
+          <div id="holding-cards-container" class="holding-grid">
+            <p style="padding: 20px;">Memuat data holding...</p>
+          </div>
+        </div>
+        
+        <!-- START: HALAMAN PLC -->
+        <div id="page-transaksi" class="page-section" style="display:none;">
+          <div class="page-header">
+            <div>
+              <h2>Data PLC</h2>
+              <p>Monitoring status distribusi pompa dari Haiwell</p>
+            </div>
+            <div>
+              <button class="btn btn-primary" onclick="loadPlcDashboard()"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+            </div>
+          </div>
+          
+          <!-- Kontainer untuk membungkus 3 kartu PLC -->
+          <div id="plc-cards-container" style="display: flex; gap: 20px; flex-wrap: wrap;">
+            <p>Memuat data PLC...</p>
+          </div>
+        </div>
+        <!-- END: HALAMAN PLC -->
+
+<script>
+// Fungsi untuk memanggil dan mencetak data PLC ke layar
+function loadPlcDashboard() {
+  google.script.run.withSuccessHandler(function(res) {
+    if(res.success) {
+      let container = document.getElementById('plc-cards-container');
+      let html = '';
+      
+      res.data.forEach(function(pompa) {
+         // Logika warna badge (Merah jika OFF, Hijau jika RUNNING)
+         let isRunning = (pompa.status.toUpperCase() === 'RUNNING');
+         let badgeColor = isRunning ? '#10b981' : '#ef4444'; 
+         
+         html += `
+         <div style="background: white; padding: 24px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); width: 320px;">
+           <h3 style="color: #1e3a8a; font-size: 18px; margin-bottom: 20px; border-bottom: 1px solid #f3f4f6; padding-bottom: 10px;">
+             <i class="fa-solid fa-water"></i> ${pompa.name}
+           </h3>
+           
+           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; font-size: 14px;">
+             <!-- Kolom Kiri -->
+             <div>
+               <p style="color: #6b7280; font-size: 12px; font-weight: bold; margin-bottom: 5px;">STATUS POMPA</p>
+               <span style="background-color: ${badgeColor}; color: white; padding: 4px 12px; border-radius: 4px; font-weight: bold; font-size: 12px;">
+                 ${pompa.status}
+               </span>
+               
+               <p style="color: #6b7280; font-size: 12px; font-weight: bold; margin-top: 20px; margin-bottom: 5px;">RUNNING HOURS</p>
+               <p style="font-weight: bold; color: #1f2937;"><i class="fa-solid fa-clock" style="color: #10b981;"></i> ${pompa.rh} Jam</p>
+             </div>
+             
+             <!-- Kolom Kanan -->
+             <div>
+               <p style="color: #6b7280; font-size: 12px; font-weight: bold; margin-bottom: 5px;">MODE</p>
+               <p style="font-weight: bold; color: #1f2937;"><i class="fa-solid fa-layer-group" style="color: #6b7280;"></i> ${pompa.mode}</p>
+               
+               <p style="color: #6b7280; font-size: 12px; font-weight: bold; margin-top: 20px; margin-bottom: 5px;">PRESSURE</p>
+               <p style="font-weight: bold; color: #1f2937;"><i class="fa-solid fa-gauge" style="color: #f59e0b;"></i> ${pompa.pressure} Bar</p>
+             </div>
+           </div>
+           
+           <!-- Bagian bawah kartu untuk TV Value -->
+           <div style="margin-top: 20px;">
+             <p style="color: #6b7280; font-size: 12px; font-weight: bold; margin-bottom: 5px;">TV VALUE</p>
+             <p style="font-weight: bold; color: #1f2937;"><i class="fa-solid fa-bolt" style="color: #ef4444;"></i> ${pompa.tv}</p>
+           </div>
+         </div>
+         `;
+      });
+      container.innerHTML = html;
+    } else {
+      document.getElementById('plc-cards-container').innerHTML = `<p style="color:red;">Gagal memuat: ${res.message}</p>`;
+    }
+  }).getPlcData();
+}
+
+// Panggil fungsi ini saat tab PLC dibuka atau saat tombol refresh diklik
+// loadPlcDashboard(); 
+</script>
+
+        <div id="page-tambah" class="page-section" style="display:none;">
+          <div class="page-header">
+            <div>
+              <h2>Kalender Aktivitas</h2>
+              <p>Jadwal project, task pending, dan overdue</p>
+            </div>
+            <div>
+              <button class="btn btn-primary" onclick="fetchActivities()"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+            </div>
+          </div>
+
+          <div class="activity-container">
+            <div class="calendar-main">
+              <div class="filter-section">
+                <div class="filter-group">
+                  <span class="filter-label">Kategori:</span>
+                  <button class="btn-filter active" onclick="setFilter('cat', 'All', this)">All</button>
+                  <button class="btn-filter" onclick="setFilter('cat', 'WTP-STP LV', this)">WTP-STP LV</button>
+                  <button class="btn-filter" onclick="setFilter('cat', 'WTP TIB', this)">WTP TIB</button>
+                  <button class="btn-filter" onclick="setFilter('cat', 'WTP Prased', this)">WTP Prased</button>
+                  <button class="btn-filter" onclick="setFilter('cat', 'WTP PS Temp', this)">WTP PS Temp</button>
+                  <button class="btn-filter" onclick="setFilter('cat', 'WTP Botanic', this)">WTP Botanic</button>
+                  <button class="btn-filter" onclick="setFilter('cat', 'WTP PS Final', this)">WTP PS Final</button>
+                </div>
+                <div class="filter-group">
+                  <span class="filter-label">Status:</span>
+                  <button class="btn-filter active" onclick="setFilter('stat', 'All', this)">All</button>
+                  <button class="btn-filter" onclick="setFilter('stat', 'pending', this)">Pending</button>
+                  <button class="btn-filter" onclick="setFilter('stat', 'overdue', this)">Overdue</button>
+                  <button class="btn-filter" onclick="setFilter('stat', 'completed', this)">Completed</button>
+                </div>
+              </div>
+
+              <div class="cal-header">
+                <div class="cal-nav">
+                  <button class="btn-nav" onclick="changeMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                  <button class="btn-nav" onclick="changeMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
+                  <button class="btn-nav" style="border-radius: 20px;" onclick="goToToday()">Today</button>
+                </div>
+                <div class="cal-month-title" id="month-title">Bulan Tahun</div>
+              </div>
+
+              <div class="cal-grid" id="calendar-grid">
+                </div>
+            </div>
+
+            <div class="activity-sidebar">
+              <div class="sidebar-title"><i class="fa-solid fa-list-check"></i> Daftar Project/Task</div>
+              <div id="task-list-container">
+                <p style="color:#64748b; font-size:14px;">Memuat data...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="page-user" class="page-section" style="display:none;">
+          <div class="page-header">
+            <div>
+              <h2>Manajemen Pengguna</h2>
+              <p>Kelola akses pengguna sistem</p>
+            </div>
+            <div>
+              <button class="btn btn-primary" onclick="fetchUsers()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+              <button class="btn btn-success" onclick="openModal()"><i class="fa-solid fa-user-plus"></i> Tambah User</button>
+            </div>
+          </div>
+          
+          <div class="card">
+            <div class="table-wrapper">
+              <table id="usersTable">
+                <thead>
+                  <tr>
+                    <th>USERNAME</th>
+                    <th>PASSWORD</th>
+                    <th>ROLE</th>
+                    <th>AKSI</th>
+                  </tr>
+                </thead>
+                <tbody id="user-table-body">
+                  <tr><td colspan="4" style="text-align:center;">Memuat data...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div> 
+      
+      </div> <footer class="app-footer">
+        <p>Digitalization v1.0 &copy; 2026 - Sistem Manajemen Digitalization dengan Data Otomatis</p>
+        <p>Dikembangkan dengan <span class="heart">❤️</span> menggunakan Google Apps Script</p>
+        <a href="#" target="_blank" class="youtube-link">
+          <i class="fa-brands fa-youtube"></i> Created By Riyande
+        </a>
+      </footer>
+      
+      </div>
+    </div>
+
+    <div id="userModal" class="modal-overlay">
+      <div class="modal-content">
+        <h3 id="modalTitle">Tambah User Baru</h3>
+        <input type="hidden" id="form-userId">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="form-username" placeholder="Masukkan username">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="form-password" placeholder="******">
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select id="form-role">
+            <option value="Admin">Admin</option>
+            <option value="User">User</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" onclick="closeModal()">Batal</button>
+          <button class="btn btn-success" onclick="saveUser()">Simpan</button>
+        </div>
+      </div>
+    </div>
+
+    <?!= include('JavaScript'); ?>
+
+  <div id="taskModal" class="modal-overlay">
+      <div class="modal-content" style="max-height: 90vh; overflow-y: auto;">
+        <h3 id="taskModalTitle">Tambah Task Baru</h3>
+        <input type="hidden" id="form-taskId">
+        
+        <div class="form-group">
+          <label>Nama Task</label>
+          <input type="text" id="form-taskTitle" placeholder="Contoh: Kalibrasi Sensor">
+        </div>
+        
+        <div class="form-group">
+          <label>Kategori</label>
+          <select id="form-taskCategory">
+            <option value="WTP-STP LV">WTP-STP LV</option>
+            <option value="WTP TIB">WTP TIB</option>
+            <option value="WTP Prased">WTP Prased</option>
+            <option value="WTP PS Temp">WTP PS Temp</option>
+            <option value="WTP Botanic">WTP Botanic</option>
+            <option value="WTP PS Final">WTP PS Final</option>
+          </select>
+        </div>
+        
+        <div style="display: flex; gap: 10px;">
+          <div class="form-group" style="flex: 1;">
+            <label>Tanggal Mulai</label>
+            <input type="date" id="form-taskDate">
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label>Waktu Mulai</label>
+            <input type="time" id="form-taskStartTime">
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+          <div class="form-group" style="flex: 1;">
+            <label>Due Date</label>
+            <input type="date" id="form-taskDueDate">
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label>Due Time</label>
+            <input type="time" id="form-taskDueTime">
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label>Status</label>
+          <select id="form-taskStatus">
+            <option value="pending">Pending</option>
+            <option value="completed">Completed</option>
+            <option value="overdue">Overdue</option>
+          </select>
+        </div>
+        
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeTaskModal()">Batal</button>
+          <button type="button" class="btn btn-success" onclick="saveTask()" id="btnSaveTask">Simpan</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
