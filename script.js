@@ -3,7 +3,7 @@
 // =========================================================================
 // Ganti URL di bawah dengan URL Web App (akhiran /exec) yang baru Anda deploy
 const GAS_API_URL =
-  "https://script.google.com/macros/s/AKfycbwsXMBLoG1bhT2woBh78k4Rsbvv09hhUtOScPcWJOK30jpteXVsMtF4ycItk336sJMQ/exechttps://script.google.com/macros/s/AKfy...CONTOH_ID.../exec";
+  "https://script.google.com/macros/s/AKfycbwsXMBLoG1bhT2woBh78k4Rsbvv09hhUtOScPcWJOK30jpteXVsMtF4ycItk336sJMQ/exec";
 
 function executeBackend(action, data = {}) {
   return new Promise((resolve, reject) => {
